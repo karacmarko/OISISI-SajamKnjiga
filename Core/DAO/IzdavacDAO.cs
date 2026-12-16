@@ -2,10 +2,11 @@
 using System.Linq;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
-    public class IzdavacDAO
+    public class IzdavacDAO : Subject
     {
         private readonly List<Izdavac> _izdavaci;
         private readonly FileStorage<Izdavac> _storage;
@@ -36,6 +37,7 @@ namespace Core.DAO
             izdavac.Id = GenerateId();
             _izdavaci.Add(izdavac);
             _storage.Save(_izdavaci);
+            NotifyObservers();
             return izdavac;
         }
 
@@ -49,6 +51,7 @@ namespace Core.DAO
             existing.SefIzdavacaId = izdavac.SefIzdavacaId;
 
             _storage.Save(_izdavaci);
+            NotifyObservers();
             return existing;
         }
 
@@ -59,6 +62,7 @@ namespace Core.DAO
 
             _izdavaci.Remove(existing);
             _storage.Save(_izdavaci);
+            NotifyObservers();
             return existing;
         }
     }

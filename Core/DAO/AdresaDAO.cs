@@ -2,10 +2,11 @@
 using System.Linq;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
-    public class AdresaDAO
+    public class AdresaDAO : Subject
     {
         private readonly List<Adresa> _adrese;
         private readonly FileStorage<Adresa> _storage;
@@ -36,6 +37,7 @@ namespace Core.DAO
             adresa.Id = GenerateId();
             _adrese.Add(adresa);
             _storage.Save(_adrese);
+            NotifyObservers();
             return adresa;
         }
 
@@ -49,7 +51,9 @@ namespace Core.DAO
             existing.Grad = adresa.Grad;
             existing.Drzava = adresa.Drzava;
 
+
             _storage.Save(_adrese);
+            NotifyObservers();
             return existing;
         }
 
@@ -60,6 +64,7 @@ namespace Core.DAO
 
             _adrese.Remove(existing);
             _storage.Save(_adrese);
+            NotifyObservers();
             return existing;
         }
     }

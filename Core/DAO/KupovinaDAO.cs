@@ -2,10 +2,11 @@
 using System.Linq;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
-    public class KupovinaDAO
+    public class KupovinaDAO : Subject
     {
         private readonly List<Kupovina> _kupovine;
         private readonly FileStorage<Kupovina> _storage;
@@ -36,6 +37,7 @@ namespace Core.DAO
             kupovina.Id = GenerateId();
             _kupovine.Add(kupovina);
             _storage.Save(_kupovine);
+            NotifyObservers();
             return kupovina;
         }
 
@@ -51,6 +53,7 @@ namespace Core.DAO
             existing.Komentar = kupovina.Komentar;
 
             _storage.Save(_kupovine);
+            NotifyObservers();
             return existing;
         }
 
@@ -61,6 +64,7 @@ namespace Core.DAO
 
             _kupovine.Remove(existing);
             _storage.Save(_kupovine);
+            NotifyObservers();
             return existing;
         }
     }

@@ -2,10 +2,11 @@
 using System.Linq;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
-    public class PosetilacDAO
+    public class PosetilacDAO : Subject
     {
         private readonly List<Posetilac> _posetioci;
         private readonly FileStorage<Posetilac> _storage;
@@ -36,6 +37,7 @@ namespace Core.DAO
             posetilac.Id = GenerateId();
             _posetioci.Add(posetilac);
             _storage.Save(_posetioci);
+            NotifyObservers();
             return posetilac;
         }
 
@@ -56,6 +58,7 @@ namespace Core.DAO
             existing.ProsecnaOcena = posetilac.ProsecnaOcena;
 
             _storage.Save(_posetioci);
+            NotifyObservers();
             return existing;
         }
 
@@ -66,6 +69,7 @@ namespace Core.DAO
 
             _posetioci.Remove(existing);
             _storage.Save(_posetioci);
+            NotifyObservers();
             return existing;
         }
     }
