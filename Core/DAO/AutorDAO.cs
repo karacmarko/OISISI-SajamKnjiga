@@ -2,10 +2,11 @@
 using System.Linq;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
-    public class AutorDAO
+    public class AutorDAO : Subject
     {
         private readonly List<Autor> _autori;
         private readonly FileStorage<Autor> _storage;
@@ -36,6 +37,7 @@ namespace Core.DAO
             autor.Id = GenerateId();
             _autori.Add(autor);
             _storage.Save(_autori);
+            NotifyObservers();
             return autor;
         }
 
@@ -54,6 +56,7 @@ namespace Core.DAO
             existing.GodineIskustva = autor.GodineIskustva;
 
             _storage.Save(_autori);
+            NotifyObservers();
             return existing;
         }
 
@@ -64,6 +67,7 @@ namespace Core.DAO
 
             _autori.Remove(existing);
             _storage.Save(_autori);
+            NotifyObservers();
             return existing;
         }
     }
