@@ -1,24 +1,168 @@
-﻿using System.Text;
+﻿using System;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using System.Windows.Threading;
+using Core.DAO;
+using Core.Models;
+using Core.Observer;
+using WpfClient.DTO;
 
 namespace WpfClient
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
+    public partial class MainWindow : Window, IObserver
     {
+        private readonly AdresaDAO _adresaDAO;
+        private readonly PosetilacDAO _posetilacDAO;
+        private readonly AutorDAO _autorDAO;
+        private readonly KnjigaDAO _knjigaDAO;
+        private readonly IzdavacDAO _izdavacDAO;
+        private readonly KupovinaDAO _kupovinaDAO;
+        private readonly DispatcherTimer _clockTimer;
+
+        public ObservableCollection<PosetilacDTO> Posetioci { get; set; }
+        public ObservableCollection<AutorDTO> Autori { get; set; }
+        public ObservableCollection<KnjigaDTO> Knjige { get; set; }
+
+        public PosetilacDTO? SelectedPosetilac { get; set; }
+        public AutorDTO? SelectedAutor { get; set; }
+        public KnjigaDTO? SelectedKnjiga { get; set; }
+
         public MainWindow()
         {
             InitializeComponent();
+            DataContext = this;
+
+            Width = SystemParameters.PrimaryScreenWidth * 0.75;
+            Height = SystemParameters.PrimaryScreenHeight * 0.75;
+
+            _adresaDAO = new AdresaDAO();
+            _posetilacDAO = new PosetilacDAO();
+            _autorDAO = new AutorDAO();
+            _knjigaDAO = new KnjigaDAO();
+            _izdavacDAO = new IzdavacDAO();
+            _kupovinaDAO = new KupovinaDAO();
+
+            _adresaDAO.RegisterObserver(this);
+            _posetilacDAO.RegisterObserver(this);
+            _autorDAO.RegisterObserver(this);
+            _knjigaDAO.RegisterObserver(this);
+
+            Posetioci = new ObservableCollection<PosetilacDTO>();
+            Autori = new ObservableCollection<AutorDTO>();
+            Knjige = new ObservableCollection<KnjigaDTO>();
+
+            Update();
+
+            _clockTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(1)
+            };
+            _clockTimer.Tick += (s, e) => UpdateDateTime();
+            _clockTimer.Start();
+            UpdateDateTime();
+        }
+
+        public void Update()
+        {
+            Posetioci.Clear();
+            foreach (Posetilac p in _posetilacDAO.GetAll())
+            {
+                Posetioci.Add(new PosetilacDTO(p, FormatAdresa(p.AdresaId)));
+            }
+
+            Autori.Clear();
+            foreach (Autor a in _autorDAO.GetAll())
+            {
+                Autori.Add(new AutorDTO(a, FormatAdresa(a.AdresaId)));
+            }
+
+            Knjige.Clear();
+            foreach (Knjiga k in _knjigaDAO.GetAll())
+            {
+                Knjige.Add(new KnjigaDTO(k));
+            }
+        }
+
+        private string FormatAdresa(int adresaId)
+        {
+            Adresa? adresa = _adresaDAO.GetById(adresaId);
+            if (adresa == null) return string.Empty;
+            return $"{adresa.Ulica} {adresa.Broj} {adresa.Grad}";
+        }
+
+        private void UpdateDateTime()
+        {
+            StatusDateTimeText.Text = DateTime.Now.ToString("HH:mm dd.MM.yyyy.");
+        }
+
+        private void MainTabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.Source is TabControl && MainTabControl.SelectedItem is TabItem selectedTab)
+            {
+                StatusTabText.Text = $"Sajam knjiga - {selectedTab.Header}";
+            }
+        }
+
+        private void OpenPosetioci_Click(object sender, RoutedEventArgs e)
+        {
+            MainTabControl.SelectedIndex = 0;
+        }
+
+        private void OpenAutori_Click(object sender, RoutedEventArgs e)
+        {
+            MainTabControl.SelectedIndex = 1;
+        }
+
+        private void OpenKnjige_Click(object sender, RoutedEventArgs e)
+        {
+            MainTabControl.SelectedIndex = 2;
+        }
+
+        private void OpenIzdavaci_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: otvoriti prozor za izdavace
+        }
+
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Podaci su sačuvani.", "Sačuvano",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void About_Click(object sender, RoutedEventArgs e)
+        {
+            string message =
+                "Sajam knjiga v1.0\n\n" +
+                "Informacioni sistem za upravljanje sajmom knjiga.\n\n" +
+                "Autor: Marko Karać";
+
+            MessageBox.Show(message, "About", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void Add_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: dijalog za dodavanje
+        }
+
+        private void Edit_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: dijalog za izmenu
+        }
+
+        private void Delete_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: brisanje entiteta
+        }
+
+        private void Search_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: pretraga
         }
     }
 }
