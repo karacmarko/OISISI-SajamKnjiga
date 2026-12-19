@@ -158,7 +158,11 @@ namespace WpfClient
             }
             else if (MainTabControl.SelectedIndex == 1)
             {
-                // TODO: dijalog za dodavanje autora
+                AddAutor dialog = new AddAutor(_autorController, _adresaController)
+                {
+                    Owner = this
+                };
+                dialog.ShowDialog();
             }
             else if (MainTabControl.SelectedIndex == 2)
             {
