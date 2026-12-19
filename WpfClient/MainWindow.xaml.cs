@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using Core.DAO;
+using Core.Controller;
 using Core.Models;
 using Core.Observer;
 using WpfClient.DTO;
@@ -12,12 +12,12 @@ namespace WpfClient
 {
     public partial class MainWindow : Window, IObserver
     {
-        private readonly AdresaDAO _adresaDAO;
-        private readonly PosetilacDAO _posetilacDAO;
-        private readonly AutorDAO _autorDAO;
-        private readonly KnjigaDAO _knjigaDAO;
-        private readonly IzdavacDAO _izdavacDAO;
-        private readonly KupovinaDAO _kupovinaDAO;
+        private readonly AdresaController _adresaController;
+        private readonly PosetilacController _posetilacController;
+        private readonly AutorController _autorController;
+        private readonly KnjigaController _knjigaController;
+        private readonly IzdavacController _izdavacController;
+        private readonly KupovinaController _kupovinaController;
         private readonly DispatcherTimer _clockTimer;
 
         public ObservableCollection<PosetilacDTO> Posetioci { get; set; }
@@ -36,17 +36,17 @@ namespace WpfClient
             Width = SystemParameters.PrimaryScreenWidth * 0.75;
             Height = SystemParameters.PrimaryScreenHeight * 0.75;
 
-            _adresaDAO = new AdresaDAO();
-            _posetilacDAO = new PosetilacDAO();
-            _autorDAO = new AutorDAO();
-            _knjigaDAO = new KnjigaDAO();
-            _izdavacDAO = new IzdavacDAO();
-            _kupovinaDAO = new KupovinaDAO();
+            _adresaController = new AdresaController();
+            _posetilacController = new PosetilacController();
+            _autorController = new AutorController();
+            _knjigaController = new KnjigaController();
+            _izdavacController = new IzdavacController();
+            _kupovinaController = new KupovinaController();
 
-            _adresaDAO.RegisterObserver(this);
-            _posetilacDAO.RegisterObserver(this);
-            _autorDAO.RegisterObserver(this);
-            _knjigaDAO.RegisterObserver(this);
+            _adresaController.Subscribe(this);
+            _posetilacController.Subscribe(this);
+            _autorController.Subscribe(this);
+            _knjigaController.Subscribe(this);
 
             Posetioci = new ObservableCollection<PosetilacDTO>();
             Autori = new ObservableCollection<AutorDTO>();
@@ -66,19 +66,19 @@ namespace WpfClient
         public void Update()
         {
             Posetioci.Clear();
-            foreach (Posetilac p in _posetilacDAO.GetAll())
+            foreach (Posetilac p in _posetilacController.GetAll())
             {
                 Posetioci.Add(new PosetilacDTO(p, FormatAdresa(p.AdresaId)));
             }
 
             Autori.Clear();
-            foreach (Autor a in _autorDAO.GetAll())
+            foreach (Autor a in _autorController.GetAll())
             {
                 Autori.Add(new AutorDTO(a, FormatAdresa(a.AdresaId)));
             }
 
             Knjige.Clear();
-            foreach (Knjiga k in _knjigaDAO.GetAll())
+            foreach (Knjiga k in _knjigaController.GetAll())
             {
                 Knjige.Add(new KnjigaDTO(k));
             }
@@ -86,7 +86,7 @@ namespace WpfClient
 
         private string FormatAdresa(int adresaId)
         {
-            Adresa? adresa = _adresaDAO.GetById(adresaId);
+            Adresa? adresa = _adresaController.GetById(adresaId);
             if (adresa == null) return string.Empty;
             return $"{adresa.Ulica} {adresa.Broj} {adresa.Grad}";
         }
