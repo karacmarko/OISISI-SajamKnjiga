@@ -166,7 +166,11 @@ namespace WpfClient
             }
             else if (MainTabControl.SelectedIndex == 2)
             {
-                // TODO: dijalog za dodavanje knjige
+                AddKnjiga dialog = new AddKnjiga(_knjigaController, _izdavacController)
+                {
+                    Owner = this
+                };
+                dialog.ShowDialog();
             }
         }
 
