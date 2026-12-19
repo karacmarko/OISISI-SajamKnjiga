@@ -7,6 +7,7 @@ using Core.Controller;
 using Core.Models;
 using Core.Observer;
 using WpfClient.DTO;
+using WpfClient.View;
 
 namespace WpfClient
 {
@@ -147,7 +148,22 @@ namespace WpfClient
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: dijalog za dodavanje
+            if (MainTabControl.SelectedIndex == 0)
+            {
+                AddPosetilac dialog = new AddPosetilac(_posetilacController, _adresaController)
+                {
+                    Owner = this
+                };
+                dialog.ShowDialog();
+            }
+            else if (MainTabControl.SelectedIndex == 1)
+            {
+                // TODO: dijalog za dodavanje autora
+            }
+            else if (MainTabControl.SelectedIndex == 2)
+            {
+                // TODO: dijalog za dodavanje knjige
+            }
         }
 
         private void Edit_Click(object sender, RoutedEventArgs e)
