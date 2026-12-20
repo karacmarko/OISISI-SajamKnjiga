@@ -177,7 +177,32 @@ namespace WpfClient
 
         private void Edit_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: dijalog za izmenu
+            if (MainTabControl.SelectedIndex == 0)
+            {
+                if (SelectedPosetilac == null)
+                {
+                    MessageBox.Show("Izaberite posetioca kog želite da izmenite.", "Izmena posetioca",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                Posetilac? posetilac = _posetilacController.GetById(SelectedPosetilac.Id);
+                if (posetilac == null) return;
+
+                EditPosetilac dialog = new EditPosetilac(posetilac, _posetilacController, _adresaController)
+                {
+                    Owner = this
+                };
+                dialog.ShowDialog();
+            }
+            else if (MainTabControl.SelectedIndex == 1)
+            {
+                // TODO: dijalog za izmenu autora
+            }
+            else if (MainTabControl.SelectedIndex == 2)
+            {
+                // TODO: dijalog za izmenu knjige
+            }
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
