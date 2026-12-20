@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -181,7 +182,123 @@ namespace WpfClient
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: brisanje entiteta
+            if (MainTabControl.SelectedIndex == 0)
+            {
+                if (SelectedPosetilac == null)
+                {
+                    MessageBox.Show("Izaberite posetioca kog želite da obrišete.", "Brisanje posetioca",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                MessageBoxResult result = MessageBox.Show(
+                    "Da li ste sigurni da želite da obrišete posetioca?",
+                    "Brisanje posetioca",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    int posetilacId = SelectedPosetilac.Id;
+
+                    var vezaneKupovine = _kupovinaController.GetAll()
+                        .Where(k => k.PosetilacId == posetilacId)
+                        .Select(k => k.Id)
+                        .ToList();
+
+                    foreach (int kupovinaId in vezaneKupovine)
+                    {
+                        _kupovinaController.Delete(kupovinaId);
+                    }
+
+                    Posetilac? obrisan = _posetilacController.Delete(posetilacId);
+                    if (obrisan != null)
+                    {
+                        DeleteAdresaIfUnused(obrisan.AdresaId);
+                    }
+                }
+            }
+            else if (MainTabControl.SelectedIndex == 1)
+            {
+                if (SelectedAutor == null)
+                {
+                    MessageBox.Show("Izaberite autora kog želite da obrišete.", "Brisanje autora",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                MessageBoxResult result = MessageBox.Show(
+                    "Da li ste sigurni da želite da obrišete autora?",
+                    "Brisanje autora",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    int autorId = SelectedAutor.Id;
+
+                    var izdavaciSaSefom = _izdavacController.GetAll()
+                        .Where(i => i.SefIzdavacaId == autorId)
+                        .ToList();
+
+                    foreach (Izdavac izdavac in izdavaciSaSefom)
+                    {
+                        izdavac.SefIzdavacaId = -1;
+                        _izdavacController.Update(izdavac);
+                    }
+
+                    Autor? obrisan = _autorController.Delete(autorId);
+                    if (obrisan != null)
+                    {
+                        DeleteAdresaIfUnused(obrisan.AdresaId);
+                    }
+                }
+            }
+            else if (MainTabControl.SelectedIndex == 2)
+            {
+                if (SelectedKnjiga == null)
+                {
+                    MessageBox.Show("Izaberite knjigu koju želite da obrišete.", "Brisanje knjige",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                MessageBoxResult result = MessageBox.Show(
+                    "Da li ste sigurni da želite da obrišete knjigu?",
+                    "Brisanje knjige",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    int knjigaId = SelectedKnjiga.Id;
+
+                    var vezaneKupovine = _kupovinaController.GetAll()
+                        .Where(k => k.KnjigaId == knjigaId)
+                        .Select(k => k.Id)
+                        .ToList();
+
+                    foreach (int kupovinaId in vezaneKupovine)
+                    {
+                        _kupovinaController.Delete(kupovinaId);
+                    }
+
+                    _knjigaController.Delete(knjigaId);
+                }
+            }
+        }
+
+        private void DeleteAdresaIfUnused(int adresaId)
+        {
+            if (adresaId <= 0) return;
+
+            bool usedByPosetilac = _posetilacController.GetAll().Any(p => p.AdresaId == adresaId);
+            bool usedByAutor = _autorController.GetAll().Any(a => a.AdresaId == adresaId);
+
+            if (!usedByPosetilac && !usedByAutor)
+            {
+                _adresaController.Delete(adresaId);
+            }
         }
 
         private void Search_Click(object sender, RoutedEventArgs e)
