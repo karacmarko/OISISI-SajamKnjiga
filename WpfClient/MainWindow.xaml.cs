@@ -197,11 +197,39 @@ namespace WpfClient
             }
             else if (MainTabControl.SelectedIndex == 1)
             {
-                // TODO: dijalog za izmenu autora
+                if (SelectedAutor == null)
+                {
+                    MessageBox.Show("Izaberite autora kog želite da izmenite.", "Izmena autora",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                Autor? autor = _autorController.GetById(SelectedAutor.Id);
+                if (autor == null) return;
+
+                EditAutor dialog = new EditAutor(autor, _autorController, _adresaController)
+                {
+                    Owner = this
+                };
+                dialog.ShowDialog();
             }
             else if (MainTabControl.SelectedIndex == 2)
             {
-                // TODO: dijalog za izmenu knjige
+                if (SelectedKnjiga == null)
+                {
+                    MessageBox.Show("Izaberite knjigu koju želite da izmenite.", "Izmena knjige",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                Knjiga? knjiga = _knjigaController.GetById(SelectedKnjiga.Id);
+                if (knjiga == null) return;
+
+                EditKnjiga dialog = new EditKnjiga(knjiga, _knjigaController, _izdavacController)
+                {
+                    Owner = this
+                };
+                dialog.ShowDialog();
             }
         }
 
