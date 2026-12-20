@@ -123,7 +123,11 @@ namespace WpfClient
 
         private void OpenIzdavaci_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: otvoriti prozor za izdavace
+            IzdavaciWindow dialog = new IzdavaciWindow(_izdavacController, _autorController, _knjigaController)
+            {
+                Owner = this
+            };
+            dialog.ShowDialog();
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
