@@ -11,7 +11,13 @@ namespace Core.Storage
 
         public FileStorage(string fileName)
         {
-            _filePath = Path.Combine("Data", fileName);
+            string directory = "Data";
+            if (!Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            _filePath = $"{directory}{Path.DirectorySeparatorChar}{fileName}";
         }
 
         public List<T> Load()
