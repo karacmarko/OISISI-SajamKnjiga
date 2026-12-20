@@ -145,8 +145,11 @@ namespace WpfClient
         {
             string message =
                 "Sajam knjiga v1.0\n\n" +
-                "Informacioni sistem za upravljanje sajmom knjiga.\n\n" +
-                "Autor: Marko Karać";
+                "Desktop informacioni sistem za upravljanje sajmom knjiga " +
+                "(evidencija posetilaca, autora, knjiga i izdavača).\n\n" +
+                "Autor:\n" +
+                "Marko Karać (RA 14/2023) — student treće godine smera Računarstvo i automatika " +
+                "na Fakultetu tehničkih nauka u Novom Sadu.";
 
             MessageBox.Show(message, "About", MessageBoxButton.OK, MessageBoxImage.Information);
         }
